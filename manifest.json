@@ -1,0 +1,15 @@
+{
+  "name": "BHASHA BUDDY",
+  "short_name": "BhashaBuddy",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fdf8f5",
+  "theme_color": "#d4a373",
+  "icons": [
+    {
+      "src": "Gemini_Generated_Image_5e510ce51b30ac08.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BHASHA BUDDY - Connecting Languages</title>
+    <!-- Home Screen & Favicon using uploaded logo -->
+    <link rel="icon" type="image/png" href="Gemini_Generated_Image_5e510ce51b30ac08.png">
+    <link rel="apple-touch-icon" href="Gemini_Generated_Image_5e510ce51b30ac08.png">
+    <meta name="theme-color" content="#d4a373">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Devanagari for crisp Hindi text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean mobile feel */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(156, 163, 175, 0.4);
+            border-radius: 20px;
+        }
+        /* Smooth tap highlight removal for mobile */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.15); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .listening-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background-color: #ef4444;
+            z-index: -1;
+            animation: pulse-ring 1.2s infinite ease-in-out;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        /* Watercolor texture inspired by the BHASHA BUDDY logo */
+        .logo-watercolor-bg {
+            background: radial-gradient(circle at 12% 18%, rgba(244, 180, 166, 0.35) 0%, transparent 45%),
+                        radial-gradient(circle at 88% 12%, rgba(162, 181, 218, 0.38) 0%, transparent 45%),
+                        radial-gradient(circle at 50% 85%, rgba(212, 175, 117, 0.22) 0%, transparent 50%),
+                        linear-gradient(135deg, #fdf8f5 0%, #f5f2f9 50%, #f0f4fa 100%);
+        }
+        .dark .logo-watercolor-bg {
+            background: radial-gradient(circle at 15% 20%, rgba(180, 110, 100, 0.2) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 15%, rgba(95, 115, 165, 0.22) 0%, transparent 45%),
+                        linear-gradient(135deg, #17141f 0%, #1d1926 55%, #161b29 100%);
+        }
+        .gold-ring {
+            border: 2px solid #c59b5f;
+            box-shadow: 0 4px 14px rgba(197, 155, 95, 0.28);
+        }
+    </style>
+</head>
+<body class="logo-watercolor-bg text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-amber-200 dark:selection:bg-amber-900/50">
+
+    <!-- Mobile App Container (centered on desktop for Android app feel) -->
+    <div class="max-w-md mx-auto min-h-screen flex flex-col logo-watercolor-bg shadow-2xl relative overflow-x-hidden border-x border-amber-200/50 dark:border-amber-900/30">
+
+        <!-- Toast / Notification Message Box (Replaces alert()) -->
+        <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-amber-100 text-white dark:text-slate-900 text-xs font-semibold shadow-xl transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px] flex items-center gap-2 whitespace-nowrap">
+            <span id="toastMessage">Message</span>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- LOGIN / ONBOARDING SCREEN                  -->
+        <!-- ========================================== -->
+        <div id="onboardingScreen" class="hidden fixed inset-0 z-50 logo-watercolor-bg overflow-y-auto">
+            <div class="max-w-md mx-auto min-h-screen flex flex-col justify-center px-5 py-8">
+                <div class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-3xl p-6 shadow-xl shadow-amber-900/10 border border-amber-200/70 dark:border-amber-800/40 animate-fade-in">
+                    <!-- Brand Logo -->
+                    <div class="flex flex-col items-center text-center mb-6">
+                        <div class="w-24 h-24 rounded-full p-1 gold-ring bg-white dark:bg-slate-800 mb-4 overflow-hidden">
+                            <img 
+                                src="Gemini_Generated_Image_5e510ce51b30ac08.png" 
+                                alt="BHASHA BUDDY Logo" 
+                                class="w-full h-full object-cover rounded-full"
+                                onerror="this.onerror=null;this.src='https://placehold.co/200x200/e8c4b8/5a4228?text=BB';"
+                            />
+                        </div>
+                        <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-amber-700 via-rose-500 to-indigo-500 dark:from-amber-300 dark:via-rose-300 dark:to-indigo-300 bg-clip-text text-transparent">
+                            BHASHA BUDDY
+                        </h1>
+                        <p class="text-xs font-semibold text-amber-800/80 dark:text-amber-300/90 mt-1">
+                            Connecting Languages, Inspiring Minds
+                        </p>
+                    </div>
+
+                    <!-- Onboarding Form -->
+                    <form id="onboardingForm" class="space-y-4">
+                        <!-- Full Name -->
+                        <div>
+                            <label for="onboardName" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                                Full Name <span class="text-red-500">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="onboardName" 
+                                required
+                                placeholder="Enter your full name"
+                                class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                            />
+                        </div>
+
+                        <!-- Age (8 to 45 strictly) -->
+                        <div>
+                            <label for="onboardAge" class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                                Age (8 – 45 years) <span class="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="number"
+                                id="onboardAge"
+                                min="8"
+                                max="45"
+                                step="1"
+                                inputmode="numeric"
+                                required
+                                placeholder="Type your age (8 - 45)"
+                                class="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all"
+                            />
+                        </div>
+
+                        <!-- Where did you find this app? -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">
+                                Where did you find this app? <span class="text-red-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="onboardSource" value="Social Media" class="peer sr-only" required>
+                                    <div class="px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-xs font-semibold text-slate-600 dark:text-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 dark:peer-checked:bg-indigo-950/60 dark:peer-checked:text-indigo-300 transition-all">
+                                        Social Media
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="onboardSource" value="Friends" class="peer sr-only">
+                                    <div class="px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-xs font-semibold text-slate-600 dark:text-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 dark:peer-checked:bg-indigo-950/60 dark:peer-checked:text-indigo-300 transition-all">
+                                        Friends
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="onboardSource" value="Teachers" class="peer sr-only">
+                                    <div class="px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-xs font-semibold text-slate-600 dark:text-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 dark:peer-checked:bg-indigo-950/60 dark:peer-checked:text-indigo-300 transition-all">
+                                        Teachers
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="onboardSource" value="Advertisement" class="peer sr-only">
+                                    <div class="px-3 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-xs font-semibold text-slate-600 dark:text-slate-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 dark:peer-checked:bg-indigo-950/60 dark:peer-checked:text-indigo-300 transition-all">
+                                        Advertisement
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <p id="onboardError" class="hidden text-xs font-semibold text-red-500 text-center"></p>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-400 via-amber-500 to-indigo-400 hover:opacity-95 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-amber-500/25 transition-all mt-2">
+                            Continue to BHASHA BUDDY
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MAIN APP HEADER                            -->
+        <!-- ========================================== -->
+        <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-amber-200/70 dark:border-amber-900/40 px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-full gold-ring bg-white dark:bg-slate-800 p-0.5 overflow-hidden shrink-0">
+                    <img 
+                        src="Gemini_Generated_Image_5e510ce51b30ac08.png" 
+                        alt="BHASHA BUDDY Logo" 
+                        class="w-full h-full object-cover rounded-full"
+                        onerror="this.onerror=null;this.src='https://placehold.co/100x100/e8c4b8/5a4228?text=BB';"
+                    />
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight leading-none text-slate-900 dark:text-white">BHASHA BUDDY</h1>
+                    <p class="text-[11px] font-semibold bg-gradient-to-r from-amber-700 to-rose-500 dark:from-amber-300 dark:to-rose-300 bg-clip-text text-transparent mt-0.5">Connecting Languages, Inspiring Minds</p>
+                </div>
+            </div>
+
+            <!-- Right Header Controls: Theme Toggle + Profile Avatar -->
+            <div class="flex items-center gap-2">
+                <!-- Dark Mode Toggle Button -->
+                <button id="themeToggle" aria-label="Toggle Dark Mode" class="p-2.5 rounded-xl bg-amber-50/80 dark:bg-slate-800 text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-slate-700 transition-colors">
+                    <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <!-- Profile Avatar Button -->
+                <button id="profileBtn" aria-label="Open Profile" class="w-9 h-9 rounded-full gold-ring bg-gradient-to-br from-rose-400 via-amber-500 to-indigo-400 text-white font-bold text-xs flex items-center justify-center overflow-hidden shadow-sm transition-all">
+                    <img id="headerAvatarImg" src="" alt="Profile" class="w-full h-full object-cover hidden">
+                    <span id="headerAvatarInitials">ST</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ========================================== -->
+        <!-- MAIN CONTENT AREA                          -->
+        <!-- ========================================== -->
+        <main class="flex-1 px-4 pt-4 pb-24 overflow-y-auto">
+
+            <!-- TAB 1: TRANSLATE -->
+            <section id="tab-translate" class="space-y-4">
+                
+                <!-- Language Toggle Bar -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-1.5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
+                    <div id="sourceLangLabel" class="flex-1 text-center py-2 px-3 rounded-xl font-semibold text-sm text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/50 transition-all">
+                        English
+                    </div>
+
+                    <button id="swapLangBtn" aria-label="Swap Languages" class="mx-2 p-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 active:scale-95 text-white shadow-md shadow-indigo-500/25 transition-all">
+                        <svg class="w-4 h-4 transition-transform duration-300" id="swapIcon" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                        </svg>
+                    </button>
+
+                    <div id="targetLangLabel" class="flex-1 text-center py-2 px-3 rounded-xl font-semibold text-sm text-slate-700 dark:text-slate-200 transition-all">
+                        हिन्दी (Hindi)
+                    </div>
+                </div>
+
+                <!-- Input Card -->
+                <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700/80 overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500/40 focus-within:border-indigo-500 transition-all">
+                    <div class="p-4 pb-2 relative">
+                        <textarea 
+                            id="inputText" 
+                            rows="4" 
+                            maxlength="1000"
+                            placeholder="Type or speak in English..." 
+                            class="w-full bg-transparent text-base sm:text-lg text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 resize-none focus:outline-none leading-relaxed"
+                        ></textarea>
+                    </div>
+                    
+                    <!-- Input Toolbar -->
+                    <div class="px-3 py-2.5 bg-slate-50/70 dark:bg-slate-800/70 border-t border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
+                        <div class="flex items-center gap-1">
+                            <!-- Voice Input Button -->
+                            <button id="voiceBtn" title="Voice Input" class="relative p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-700 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                                </svg>
+                            </button>
+                            <!-- Clear Button -->
+                            <button id="clearBtn" title="Clear Text" class="p-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-red-50 dark:hover:bg-red-950/40 hover:text-red-600 dark:hover:text-red-400 transition-colors hidden">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <span id="charCount" class="text-xs font-medium text-slate-400 dark:text-slate-500">0/1000</span>
+                            <button id="translateBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 active:scale-95 text-white font-semibold text-sm shadow-md shadow-indigo-500/20 flex items-center gap-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed">
+                                <span>Translate</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Card (Hidden initially until translated) -->
+                <div id="outputCard" class="hidden bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-indigo-100 dark:border-indigo-900/50 overflow-hidden transition-all">
+                    <!-- Output Header -->
+                    <div class="px-4 py-2.5 bg-indigo-50/70 dark:bg-indigo-950/40 border-b border-indigo-100 dark:border-indigo-900/50 flex items-center justify-between">
+                        <span id="outputLangBadge" class="text-xs font-semibold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">हिन्दी (Hindi)</span>
+                        <div class="flex items-center gap-1">
+                            <!-- Save to Flashcards Button -->
+                            <button id="saveFavoriteBtn" title="Save to Flashcards" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-amber-500 transition-colors">
+                                <svg id="saveIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                                </svg>
+                            </button>
+                            <!-- Listen / TTS Button -->
+                            <button id="listenBtn" title="Listen Pronunciation" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                                </svg>
+                            </button>
+                            <!-- Copy Button -->
+                            <button id="copyBtn" title="Copy Translation" class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Loading Skeleton -->
+                    <div id="loadingState" class="hidden p-5 space-y-3 animate-pulse">
+                        <div class="h-5 bg-slate-200 dark:bg-slate-700 rounded-lg w-3/4"></div>
+                        <div class="h-4 bg-slate-100 dark:bg-slate-700/70 rounded-lg w-1/2"></div>
+                        <div class="h-16 bg-slate-100 dark:bg-slate-700/50 rounded-xl mt-4"></div>
+                    </div>
+
+                    <!-- Translated Content -->
+                    <div id="resultContent" class="p-4 space-y-3.5">
+                        <div>
+                            <p id="translatedText" class="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-relaxed select-text"></p>
+                            <p id="transliterationText" class="hidden text-xs font-medium text-indigo-600 dark:text-indigo-400 mt-1 italic"></p>
+                        </div>
+
+                        <!-- Student Study Notes (Grammar / Meaning / Example) -->
+                        <div id="studyNotesBox" class="hidden p-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/40 space-y-2">
+                            <div class="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                Study Notes
+                            </div>
+                            <p id="studyNoteText" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                            <div id="studyExampleBox" class="hidden text-xs text-slate-600 dark:text-slate-400 border-l-2 border-amber-400 pl-2.5 mt-1 space-y-0.5">
+                                <p id="studyExampleTarget" class="font-medium text-slate-800 dark:text-slate-200"></p>
+                                <p id="studyExampleSource" class="italic"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Suggestions for Students -->
+                <div class="pt-1">
+                    <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2.5 px-1">Try Quick Phrases</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="useQuickPhrase('Hard work always pays off.', 'en-hi')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 transition-colors">Hard work always pays off.</button>
+                        <button onclick="useQuickPhrase('परिश्रम ही सफलता की कुंजी है।', 'hi-en')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 transition-colors">परिश्रम ही सफलता की कुंजी है।</button>
+                        <button onclick="useQuickPhrase('Can you explain this topic again?', 'en-hi')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 transition-colors">Can you explain this topic again?</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: SAVED / FLASHCARDS -->
+            <section id="tab-saved" class="hidden space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Saved Flashcards</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Revise your difficult words & sentences</p>
+                    </div>
+                    <span id="savedCountBadge" class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold">0</span>
+                </div>
+
+                <div id="savedList" class="space-y-3">
+                    <!-- Saved cards injected by JS -->
+                </div>
+            </section>
+
+            <!-- TAB 3: HISTORY -->
+            <section id="tab-history" class="hidden space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Recent History</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Your past translations</p>
+                    </div>
+                    <button id="clearHistoryBtn" class="text-xs font-semibold text-red-500 hover:text-red-600 dark:hover:text-red-400 px-2.5 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors">
+                        Clear All
+                    </button>
+                </div>
+
+                <div id="historyList" class="space-y-3">
+                    <!-- History items injected by JS -->
+                </div>
+            </section>
+
+            <!-- TAB 4: ABOUT / WHO MADE THIS APP -->
+            <section id="tab-about" class="hidden space-y-4">
+                <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-3xl p-5 shadow-md border border-amber-200/80 dark:border-amber-900/40 text-center space-y-3">
+                    <div class="w-20 h-20 mx-auto rounded-full p-1 gold-ring bg-white dark:bg-slate-900 overflow-hidden">
+                        <img 
+                            src="Gemini_Generated_Image_5e510ce51b30ac08.png" 
+                            alt="BHASHA BUDDY Logo" 
+                            class="w-full h-full object-cover rounded-full"
+                            onerror="this.onerror=null;this.src='https://placehold.co/200x200/e8c4b8/5a4228?text=BB';"
+                        />
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">Who Make This Application</p>
+                        <!-- Read-only / non-editable Creator Credit -->
+                        <div class="mt-2 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-rose-50 via-amber-50 to-indigo-50 dark:from-rose-950/30 dark:via-amber-950/30 dark:to-indigo-950/30 border border-amber-300/70 dark:border-amber-700/50 select-none">
+                            <p class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-amber-700 via-rose-600 to-indigo-600 dark:from-amber-300 dark:via-rose-300 dark:to-indigo-300 bg-clip-text text-transparent">
+                                Kaushal and Namrata
+                            </p>
+                            <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5 flex items-center justify-center gap-1">
+                                <svg class="w-3 h-3 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                                Verified Creators &bull; Protected Credit
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 10-Line Introduction Essay -->
+                <div class="bg-white/90 dark:bg-slate-800/90 backdrop-blur-sm rounded-3xl p-5 shadow-md border border-amber-200/80 dark:border-amber-900/40 space-y-2.5">
+                    <h3 class="text-sm font-extrabold text-amber-800 dark:text-amber-300 uppercase tracking-wider flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                        About Bhasha Buddy
+                    </h3>
+                    <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-2">
+                        <p>1. Bhasha Buddy is a modern Hindi and English translation app created with love by Kaushal and Namrata.</p>
+                        <p>2. It is specially designed to help learners understand new words and sentences effortlessly every single day.</p>
+                        <p>3. Powered by smart AI technology, it delivers fast, natural, and accurate translations in both directions.</p>
+                        <p>4. Along with every translation, users receive clear pronunciation guides and helpful grammar study notes.</p>
+                        <p>5. The built-in voice input feature lets you speak naturally instead of typing long sentences manually.</p>
+                        <p>6. You can also listen to crisp audio pronunciation to improve your spoken Hindi and English confidence.</p>
+                        <p>7. Difficult words can be bookmarked into Saved Flashcards for quick and easy revision before exams.</p>
+                        <p>8. Your recent translations are automatically stored in the History tab so you never lose important notes.</p>
+                        <p>9. With its calm watercolor design, light and dark modes, and personal profile, studying feels truly enjoyable.</p>
+                        <p>10. Bhasha Buddy brings languages closer together and inspires minds to learn without any barriers.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ========================================== -->
+        <!-- PROFILE MODAL / BOTTOM SHEET               -->
+        <!-- ========================================== -->
+        <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/50 backdrop-blur-sm">
+            <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-slide-up max-h-[90vh] overflow-y-auto">
+                <!-- Modal Header with BHASHA BUDDY Mini Logo -->
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center p-1">
+                            <svg viewBox="0 0 64 64" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <text x="10" y="42" fill="white" font-size="28" font-weight="700" font-family="Noto Sans Devanagari, sans-serif">अ</text>
+                                <text x="34" y="42" fill="white" font-size="26" font-weight="800" font-family="Inter, sans-serif">A</text>
+                            </svg>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Student Profile</h3>
+                    </div>
+                    <button id="closeProfileBtn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Avatar Upload Section -->
+                <div class="flex flex-col items-center mb-6">
+                    <div class="relative">
+                        <div class="w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-2xl font-extrabold flex items-center justify-center overflow-hidden ring-4 ring-indigo-100 dark:ring-indigo-950/60 shadow-lg">
+                            <img id="modalAvatarImg" src="" alt="User Photo" class="w-full h-full object-cover hidden">
+                            <span id="modalAvatarInitials">ST</span>
+                        </div>
+                        <label for="photoUploadInput" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center cursor-pointer shadow-md border-2 border-white dark:border-slate-900 transition-colors" title="Upload / Change Photo">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </label>
+                        <input type="file" id="photoUploadInput" accept="image/*" class="hidden">
+                    </div>
+                    <label for="photoUploadInput" class="mt-2.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer hover:underline">
+                        Upload / Change Photo
+                    </label>
+                </div>
+
+                <!-- Edit Profile Form -->
+                <div class="space-y-4">
+                    <div>
+                        <label for="editProfileName" class="block text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-1.5">Full Name</label>
+                        <input 
+                            type="text" 
+                            id="editProfileName" 
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+                        />
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Age</p>
+                            <p id="displayProfileAge" class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5">-</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Found Via</p>
+                            <p id="displayProfileSource" class="text-sm font-bold text-slate-800 dark:text-slate-100 mt-0.5 truncate">-</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 space-y-2.5">
+                        <button id="saveProfileBtn" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-md shadow-indigo-500/20 active:scale-[0.98] transition-all">
+                            Save Changes
+                        </button>
+                        <button id="logoutBtn" class="w-full py-2.5 rounded-2xl bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-950/50 text-red-600 dark:text-red-400 font-semibold text-xs transition-colors">
+                            Log Out / Reset Profile
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- BOTTOM NAVIGATION BAR                      -->
+        <!-- ========================================== -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-amber-200/70 dark:border-amber-900/40 px-2 py-2 flex items-center justify-around">
+            <!-- Translate Tab -->
+            <button data-tab="translate" class="nav-btn flex flex-col items-center gap-1 py-1.5 px-3.5 rounded-2xl text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Translate</span>
+            </button>
+
+            <!-- Saved / Flashcards Tab -->
+            <button data-tab="saved" class="nav-btn flex flex-col items-center gap-1 py-1.5 px-3.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                </svg>
+                <span class="text-[11px] font-semibold">Saved</span>
+            </button>
+
+            <!-- History Tab -->
+            <button data-tab="history" class="nav-btn flex flex-col items-center gap-1 py-1.5 px-3.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="text-[11px] font-semibold">History</span>
+            </button>
+
+            <!-- About / Creators Tab -->
+            <button data-tab="about" class="nav-btn flex flex-col items-center gap-1 py-1.5 px-3.5 rounded-2xl text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span class="text-[11px] font-semibold">About</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // State & Configuration
+        // ==========================================
+        const state = {
+            direction: 'en-hi', // 'en-hi' or 'hi-en'
+            currentResult: null,
+            user: JSON.parse(localStorage.getItem('bhashabuddy_user') || 'null'),
+            tempPhoto: null,
+            saved: JSON.parse(localStorage.getItem('bhashabuddy_saved') || '[]'),
+            history: JSON.parse(localStorage.getItem('bhashabuddy_history') || '[]'),
+            isListening: false
+        };
+
+        // DOM Elements
+        const el = {
+            html: document.documentElement,
+            themeToggle: document.getElementById('themeToggle'),
+            sunIcon: document.getElementById('sunIcon'),
+            moonIcon: document.getElementById('moonIcon'),
+            // Onboarding
+            onboardingScreen: document.getElementById('onboardingScreen'),
+            onboardingForm: document.getElementById('onboardingForm'),
+            onboardName: document.getElementById('onboardName'),
+            onboardAge: document.getElementById('onboardAge'),
+            onboardError: document.getElementById('onboardError'),
+            // Profile
+            profileBtn: document.getElementById('profileBtn'),
+            headerAvatarImg: document.getElementById('headerAvatarImg'),
+            headerAvatarInitials: document.getElementById('headerAvatarInitials'),
+            profileModal: document.getElementById('profileModal'),
+            closeProfileBtn: document.getElementById('closeProfileBtn'),
+            modalAvatarImg: document.getElementById('modalAvatarImg'),
+            modalAvatarInitials: document.getElementById('modalAvatarInitials'),
+            photoUploadInput: document.getElementById('photoUploadInput'),
+            editProfileName: document.getElementById('editProfileName'),
+            displayProfileAge: document.getElementById('displayProfileAge'),
+            displayProfileSource: document.getElementById('displayProfileSource'),
+            saveProfileBtn: document.getElementById('saveProfileBtn'),
+            logoutBtn: document.getElementById('logoutBtn'),
+            // Translator
+            sourceLangLabel: document.getElementById('sourceLangLabel'),
+            targetLangLabel: document.getElementById('targetLangLabel'),
+            swapLangBtn: document.getElementById('swapLangBtn'),
+            swapIcon: document.getElementById('swapIcon'),
+            inputText: document.getElementById('inputText'),
+            charCount: document.getElementById('charCount'),
+            clearBtn: document.getElementById('clearBtn'),
+            voiceBtn: document.getElementById('voiceBtn'),
+            translateBtn: document.getElementById('translateBtn'),
+            outputCard: document.getElementById('outputCard'),
+            outputLangBadge: document.getElementById('outputLangBadge'),
+            loadingState: document.getElementById('loadingState'),
+            resultContent: document.getElementById('resultContent'),
+            translatedText: document.getElementById('translatedText'),
+            transliterationText: document.getElementById('transliterationText'),
+            studyNotesBox: document.getElementById('studyNotesBox'),
+            studyNoteText: document.getElementById('studyNoteText'),
+            studyExampleBox: document.getElementById('studyExampleBox'),
+            studyExampleTarget: document.getElementById('studyExampleTarget'),
+            studyExampleSource: document.getElementById('studyExampleSource'),
+            copyBtn: document.getElementById('copyBtn'),
+            listenBtn: document.getElementById('listenBtn'),
+            saveFavoriteBtn: document.getElementById('saveFavoriteBtn'),
+            saveIcon: document.getElementById('saveIcon'),
+            savedList: document.getElementById('savedList'),
+            savedCountBadge: document.getElementById('savedCountBadge'),
+            historyList: document.getElementById('historyList'),
+            clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage'),
+            navBtns: document.querySelectorAll('.nav-btn')
+        };
+
+        // Helper to safely attach event listeners without null errors
+        function safeOn(element, event, handler) {
+            if (element && typeof element.addEventListener === 'function') {
+                element.addEventListener(event, handler);
+            }
+        }
+
+        // ==========================================
+        // Dark Mode Initialization
+        // ==========================================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('bhashabuddy_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                el.html.classList.add('dark');
+                el.sunIcon?.classList.remove('hidden');
+                el.moonIcon?.classList.add('hidden');
+            }
+        }
+        initTheme();
+
+        safeOn(el.themeToggle, 'click', () => {
+            const isDark = el.html.classList.toggle('dark');
+            localStorage.setItem('bhashabuddy_theme', isDark ? 'dark' : 'light');
+            el.sunIcon?.classList.toggle('hidden', !isDark);
+            el.moonIcon?.classList.toggle('hidden', isDark);
+        });
+
+        // ==========================================
+        // Toast Notification (Replaces alert())
+        // ==========================================
+        let toastTimer;
+        function showToast(msg) {
+            el.toastMessage.textContent = msg;
+            el.toast.classList.remove('opacity-0', 'translate-y-[-10px]');
+            el.toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.toast.classList.remove('opacity-100', 'translate-y-0');
+                el.toast.classList.add('opacity-0', 'translate-y-[-10px]');
+            }, 2200);
+        }
+
+        // ==========================================
+        // Onboarding & Profile Logic
+        // ==========================================
+        function getInitials(name) {
+            if (!name) return 'ST';
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function updateHeaderAvatar() {
+            if (!state.user) return;
+            const initials = getInitials(state.user.name);
+            el.headerAvatarInitials.textContent = initials;
+            if (state.user.photo) {
+                el.headerAvatarImg.src = state.user.photo;
+                el.headerAvatarImg.classList.remove('hidden');
+                el.headerAvatarInitials.classList.add('hidden');
+            } else {
+                el.headerAvatarImg.classList.add('hidden');
+                el.headerAvatarInitials.classList.remove('hidden');
+            }
+        }
+
+        function checkOnboarding() {
+            if (!el.onboardingScreen) return;
+            if (!state.user) {
+                el.onboardingScreen.classList.remove('hidden');
+            } else {
+                el.onboardingScreen.classList.add('hidden');
+                updateHeaderAvatar();
+            }
+        }
+        checkOnboarding();
+
+        safeOn(el.onboardingForm, 'submit', (e) => {
+            e.preventDefault();
+            const name = el.onboardName.value.trim();
+            const age = parseInt(el.onboardAge.value, 10);
+            const sourceRadio = document.querySelector('input[name="onboardSource"]:checked');
+
+            el.onboardError.classList.add('hidden');
+
+            if (!name) {
+                el.onboardError.textContent = 'Please enter your full name.';
+                el.onboardError.classList.remove('hidden');
+                return;
+            }
+            if (isNaN(age) || age < 8 || age > 45) {
+                el.onboardError.textContent = 'Please select an age between 8 and 45.';
+                el.onboardError.classList.remove('hidden');
+                return;
+            }
+            if (!sourceRadio) {
+                el.onboardError.textContent = 'Please tell us where you found this app.';
+                el.onboardError.classList.remove('hidden');
+                return;
+            }
+
+            state.user = {
+                name,
+                age,
+                source: sourceRadio.value,
+                photo: null
+            };
+            localStorage.setItem('bhashabuddy_user', JSON.stringify(state.user));
+            checkOnboarding();
+            showToast(`Welcome, ${name.split(' ')[0]}!`);
+        });
+
+        // Open Profile Modal
+        safeOn(el.profileBtn, 'click', () => {
+            if (!state.user || !el.profileModal) return;
+            state.tempPhoto = state.user.photo || null;
+            el.editProfileName.value = state.user.name;
+            el.displayProfileAge.textContent = `${state.user.age} years`;
+            el.displayProfileSource.textContent = state.user.source;
+
+            el.modalAvatarInitials.textContent = getInitials(state.user.name);
+            if (state.tempPhoto) {
+                el.modalAvatarImg.src = state.tempPhoto;
+                el.modalAvatarImg.classList.remove('hidden');
+                el.modalAvatarInitials.classList.add('hidden');
+            } else {
+                el.modalAvatarImg.classList.add('hidden');
+                el.modalAvatarInitials.classList.remove('hidden');
+            }
+            el.profileModal.classList.remove('hidden');
+        });
+
+        function closeProfileModal() {
+            el.profileModal?.classList.add('hidden');
+        }
+        safeOn(el.closeProfileBtn, 'click', closeProfileModal);
+        safeOn(el.profileModal, 'click', (e) => {
+            if (e.target === el.profileModal) closeProfileModal();
+        });
+
+        // Handle Photo Upload
+        safeOn(el.photoUploadInput, 'change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('Please choose an image under 2MB.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                state.tempPhoto = ev.target.result;
+                el.modalAvatarImg.src = state.tempPhoto;
+                el.modalAvatarImg.classList.remove('hidden');
+                el.modalAvatarInitials.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Save Profile Changes
+        safeOn(el.saveProfileBtn, 'click', () => {
+            const newName = el.editProfileName.value.trim();
+            if (!newName) {
+                showToast('Name cannot be empty.');
+                return;
+            }
+            state.user.name = newName;
+            state.user.photo = state.tempPhoto;
+            localStorage.setItem('bhashabuddy_user', JSON.stringify(state.user));
+            updateHeaderAvatar();
+            closeProfileModal();
+            showToast('Profile updated!');
+        });
+
+        // Log Out / Reset Profile
+        safeOn(el.logoutBtn, 'click', () => {
+            localStorage.removeItem('bhashabuddy_user');
+            state.user = null;
+            el.onboardingForm.reset();
+            closeProfileModal();
+            checkOnboarding();
+            showToast('Profile reset.');
+        });
+
+        // ==========================================
+        // Language Swap & Input Handling
+        // ==========================================
+        function updateLanguageUI() {
+            if (state.direction === 'en-hi') {
+                el.sourceLangLabel.textContent = 'English';
+                el.targetLangLabel.textContent = 'हिन्दी (Hindi)';
+                el.inputText.placeholder = 'Type or speak in English...';
+                el.outputLangBadge.textContent = 'हिन्दी (Hindi)';
+            } else {
+                el.sourceLangLabel.textContent = 'हिन्दी (Hindi)';
+                el.targetLangLabel.textContent = 'English';
+                el.inputText.placeholder = 'हिन्दी में लिखें या बोलें...';
+                el.outputLangBadge.textContent = 'English';
+            }
+        }
+
+        safeOn(el.swapLangBtn, 'click', () => {
+            state.direction = state.direction === 'en-hi' ? 'hi-en' : 'en-hi';
+            el.swapIcon.classList.toggle('rotate-180');
+            updateLanguageUI();
+            if (state.currentResult) {
+                el.inputText.value = state.currentResult.translated;
+                updateCharCount();
+            }
+        });
+
+        function updateCharCount() {
+            const len = el.inputText.value.length;
+            el.charCount.textContent = `${len}/1000`;
+            el.clearBtn.classList.toggle('hidden', len === 0);
+        }
+
+        safeOn(el.inputText, 'input', updateCharCount);
+
+        safeOn(el.clearBtn, 'click', () => {
+            el.inputText.value = '';
+            updateCharCount();
+            el.outputCard.classList.add('hidden');
+            state.currentResult = null;
+            el.inputText.focus();
+        });
+
+        window.useQuickPhrase = function(text, dir) {
+            state.direction = dir;
+            updateLanguageUI();
+            el.inputText.value = text;
+            updateCharCount();
+            handleTranslate();
+        };
+
+        // ==========================================
+        // Voice Input (Web Speech API)
+        // ==========================================
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                state.isListening = true;
+                el.voiceBtn.classList.add('text-red-500', 'bg-red-50', 'dark:bg-red-950/40', 'listening-ring');
+                showToast(state.direction === 'en-hi' ? 'Listening (English)...' : 'सुन रहा हूँ (हिन्दी)...');
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                el.inputText.value = transcript;
+                updateCharCount();
+                handleTranslate();
+            };
+
+            recognition.onerror = (event) => {
+                showToast('Voice input error: ' + event.error);
+            };
+
+            recognition.onend = () => {
+                state.isListening = false;
+                el.voiceBtn.classList.remove('text-red-500', 'bg-red-50', 'dark:bg-red-950/40', 'listening-ring');
+            };
+        }
+
+        safeOn(el.voiceBtn, 'click', () => {
+            if (!recognition) {
+                showToast('Voice input not supported in this browser.');
+                return;
+            }
+            if (state.isListening) {
+                recognition.stop();
+            } else {
+                recognition.lang = state.direction === 'en-hi' ? 'en-IN' : 'hi-IN';
+                try {
+                    recognition.start();
+                } catch (e) {
+                    showToast('Could not start microphone.');
+                }
+            }
+        });
+
+        // ==========================================
+        // Gemini API Translation (Structured JSON)
+        // ==========================================
+        async function callGeminiTranslate(text, direction) {
+            const sourceLang = direction === 'en-hi' ? 'English' : 'Hindi';
+            const targetLang = direction === 'en-hi' ? 'Hindi' : 'English';
+
+            const prompt = `You are a helpful bilingual tutor for Indian students. Translate the following ${sourceLang} text into natural, accurate ${targetLang}.
+Also provide:
+- "transliteration": Pronunciation guide in Roman script (especially helpful for Hindi output, or phonetic hint for English).
+- "note": A concise student-friendly grammar or meaning note in simple English/Hinglish.
+- "exampleTarget": One short usage example sentence in ${targetLang}.
+- "exampleSource": The meaning/translation of that example sentence in ${sourceLang}.
+
+Text to translate: "${text}"`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            "translation": { "type": "STRING" },
+                            "transliteration": { "type": "STRING" },
+                            "note": { "type": "STRING" },
+                            "exampleTarget": { "type": "STRING" },
+                            "exampleSource": { "type": "STRING" }
+                        },
+                        "required": ["translation", "transliteration", "note", "exampleTarget", "exampleSource"]
+                    }
+                }
+            };
+
+            const apiKey = ""; // Provided automatically at runtime
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const delays = [1000, 2000, 4000];
+            for (let i = 0; i <= delays.length; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const data = await response.json();
+                    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!rawText) throw new Error('Empty response');
+                    return JSON.parse(rawText);
+                } catch (err) {
+                    if (i === delays.length) throw err;
+                    await new Promise(res => setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+        async function handleTranslate() {
+            const text = el.inputText.value.trim();
+            if (!text) {
+                showToast('Please enter some text first!');
+                el.inputText.focus();
+                return;
+            }
+
+            el.outputCard.classList.remove('hidden');
+            el.loadingState.classList.remove('hidden');
+            el.resultContent.classList.add('hidden');
+            el.translateBtn.disabled = true;
+
+            try {
+                const res = await callGeminiTranslate(text, state.direction);
+                
+                state.currentResult = {
+                    id: Date.now().toString(),
+                    source: text,
+                    translated: res.translation,
+                    transliteration: res.transliteration || '',
+                    note: res.note || '',
+                    exampleTarget: res.exampleTarget || '',
+                    exampleSource: res.exampleSource || '',
+                    direction: state.direction,
+                    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+
+                renderCurrentResult();
+                addToHistory(state.currentResult);
+            } catch (error) {
+                el.outputCard.classList.add('hidden');
+                showToast('Translation failed. Please try again.');
+            } finally {
+                el.loadingState.classList.add('hidden');
+                el.resultContent.classList.remove('hidden');
+                el.translateBtn.disabled = false;
+            }
+        }
+
+        function renderCurrentResult() {
+            const r = state.currentResult;
+            if (!r) return;
+            el.translatedText.textContent = r.translated;
+
+            if (r.transliteration) {
+                el.transliterationText.textContent = `Pronunciation: ${r.transliteration}`;
+                el.transliterationText.classList.remove('hidden');
+            } else {
+                el.transliterationText.classList.add('hidden');
+            }
+            
+            if (r.note || r.exampleTarget) {
+                el.studyNotesBox.classList.remove('hidden');
+                el.studyNoteText.textContent = r.note;
+                if (r.exampleTarget) {
+                    el.studyExampleBox.classList.remove('hidden');
+                    el.studyExampleTarget.textContent = r.exampleTarget;
+                    el.studyExampleSource.textContent = r.exampleSource || '';
+                } else {
+                    el.studyExampleBox.classList.add('hidden');
+                }
+            } else {
+                el.studyNotesBox.classList.add('hidden');
+            }
+
+            updateSaveIconState();
+        }
+
+        safeOn(el.translateBtn, 'click', handleTranslate);
+        safeOn(el.inputText, 'keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') handleTranslate();
+        });
+
+        // ==========================================
+        // Copy & Listen (TTS) Actions
+        // ==========================================
+        safeOn(el.copyBtn, 'click', () => {
+            if (!state.currentResult) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = state.currentResult.translated;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied to clipboard!');
+            } catch (err) {
+                showToast('Could not copy text.');
+            }
+            document.body.removeChild(textarea);
+        });
+
+        safeOn(el.listenBtn, 'click', () => {
+            if (!state.currentResult) return;
+            speakText(state.currentResult.translated, state.currentResult.direction === 'en-hi' ? 'hi-IN' : 'en-US');
+        });
+
+        window.speakText = function(text, lang) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Audio pronunciation not supported.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            utterance.rate = 0.92;
+            window.speechSynthesis.speak(utterance);
+            showToast('Playing pronunciation...');
+        };
+
+        // ==========================================
+        // Saved / Flashcards & History Storage
+        // ==========================================
+        function isSaved(source, translated) {
+            return state.saved.some(item => item.source === source && item.translated === translated);
+        }
+
+        function updateSaveIconState() {
+            if (!state.currentResult) return;
+            const saved = isSaved(state.currentResult.source, state.currentResult.translated);
+            if (saved) {
+                el.saveIcon.setAttribute('fill', 'currentColor');
+                el.saveFavoriteBtn.classList.add('text-amber-500');
+            } else {
+                el.saveIcon.setAttribute('fill', 'none');
+                el.saveFavoriteBtn.classList.remove('text-amber-500');
+            }
+        }
+
+        safeOn(el.saveFavoriteBtn, 'click', () => {
+            if (!state.currentResult) return;
+            const idx = state.saved.findIndex(
+                item => item.source === state.currentResult.source && item.translated === state.currentResult.translated
+            );
+            if (idx > -1) {
+                state.saved.splice(idx, 1);
+                showToast('Removed from Flashcards');
+            } else {
+                state.saved.unshift({ ...state.currentResult });
+                showToast('Saved to Flashcards!');
+            }
+            localStorage.setItem('bhashabuddy_saved', JSON.stringify(state.saved));
+            updateSaveIconState();
+            renderSavedList();
+        });
+
+        function addToHistory(item) {
+            state.history = state.history.filter(h => !(h.source === item.source && h.direction === item.direction));
+            state.history.unshift(item);
+            if (state.history.length > 30) state.history.pop();
+            localStorage.setItem('bhashabuddy_history', JSON.stringify(state.history));
+            renderHistoryList();
+        }
+
+        window.deleteSaved = function(id) {
+            state.saved = state.saved.filter(item => item.id !== id);
+            localStorage.setItem('bhashabuddy_saved', JSON.stringify(state.saved));
+            updateSaveIconState();
+            renderSavedList();
+            showToast('Flashcard deleted');
+        };
+
+        safeOn(el.clearHistoryBtn, 'click', () => {
+            if (state.history.length === 0) return;
+            state.history = [];
+            localStorage.setItem('bhashabuddy_history', JSON.stringify(state.history));
+            renderHistoryList();
+            showToast('History cleared');
+        });
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function renderSavedList() {
+            el.savedCountBadge.textContent = state.saved.length;
+            if (state.saved.length === 0) {
+                el.savedList.innerHTML = `
+                    <div class="text-center py-14 px-4 bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-500 flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No saved flashcards yet</p>
+                        <p class="text-xs text-slate-400 mt-1">Tap the bookmark icon on any translation to save it here for revision.</p>
+                    </div>`;
+                return;
+            }
+
+            el.savedList.innerHTML = state.saved.map(item => `
+                <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
+                            ${item.direction === 'en-hi' ? 'EN → HI' : 'HI → EN'}
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="speakText('${escapeHTML(item.translated).replace(/'/g, "\\'")}', '${item.direction === 'en-hi' ? 'hi-IN' : 'en-US'}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-slate-700 transition-colors" title="Listen">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                            </button>
+                            <button onclick="deleteSaved('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" title="Delete">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(item.source)}</p>
+                        <p class="text-base font-semibold text-slate-900 dark:text-white mt-0.5">${escapeHTML(item.translated)}</p>
+                    </div>
+                    ${item.note ? `<p class="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 px-2.5 py-1.5 rounded-lg">${escapeHTML(item.note)}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function renderHistoryList() {
+            if (state.history.length === 0) {
+                el.historyList.innerHTML = `
+                    <div class="text-center py-14 px-4 bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 dark:bg-slate-700 text-slate-400 flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">No history yet</p>
+                        <p class="text-xs text-slate-400 mt-1">Your recent translations will appear here automatically.</p>
+                    </div>`;
+                return;
+            }
+
+            el.historyList.innerHTML = state.history.map(item => `
+                <div onclick="loadFromHistory('${item.id}')" class="cursor-pointer bg-white dark:bg-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-700/80 transition-colors">
+                    <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400 mb-1">
+                        <span class="uppercase">${item.direction === 'en-hi' ? 'English → Hindi' : 'Hindi → English'}</span>
+                        <span>${item.timestamp || ''}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHTML(item.source)}</p>
+                    <p class="text-sm font-semibold text-slate-900 dark:text-white truncate mt-0.5">${escapeHTML(item.translated)}</p>
+                </div>
+            `).join('');
+        }
+
+        window.loadFromHistory = function(id) {
+            const item = state.history.find(h => h.id === id);
+            if (!item) return;
+            state.direction = item.direction;
+            state.currentResult = item;
+            updateLanguageUI();
+            el.inputText.value = item.source;
+            updateCharCount();
+            el.outputCard.classList.remove('hidden');
+            el.loadingState.classList.add('hidden');
+            el.resultContent.classList.remove('hidden');
+            renderCurrentResult();
+            switchTab('translate');
+        };
+
+        // ==========================================
+        // Bottom Navigation Tab Switching
+        // ==========================================
+        function switchTab(tabName) {
+            ['translate', 'saved', 'history', 'about'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+            });
+            el.navBtns.forEach(btn => {
+                const active = btn.dataset.tab === tabName;
+                if (active) {
+                    btn.classList.add('text-amber-700', 'dark:text-amber-300', 'bg-amber-50', 'dark:bg-amber-950/50');
+                    btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+                } else {
+                    btn.classList.remove('text-amber-700', 'dark:text-amber-300', 'bg-amber-50', 'dark:bg-amber-950/50');
+                    btn.classList.add('text-slate-500', 'dark:text-slate-400');
+                }
+            });
+            if (tabName === 'saved') renderSavedList();
+            if (tabName === 'history') renderHistoryList();
+        }
+
+        el.navBtns.forEach(btn => {
+            safeOn(btn, 'click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Initial render
+        renderSavedList();
+        renderHistoryList();
+    </script>
+</body>
+</html>
